@@ -4,7 +4,7 @@
 // that already have this app installed pick up the new version instead of
 // silently continuing to run the old cached one. This is the #1 fix for
 // "my GitHub Pages update isn't showing up."
-const SW_VERSION = 'v11';
+const SW_VERSION = 'v13-pages';
 const CACHE_NAME = `productivityapp-shell-${SW_VERSION}`;
 
 const SHELL_FILES = [
@@ -20,7 +20,7 @@ const SHELL_FILES = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_FILES))
+      .then((cache) => Promise.all(SHELL_FILES.map((f) => cache.add(f).catch(() => {}))))
       .catch(() => { /* ok if some files are missing when hosted differently */ })
   );
   self.skipWaiting(); // don't wait for old tabs to close — activate immediately
